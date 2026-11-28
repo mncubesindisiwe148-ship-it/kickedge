@@ -1,0 +1,11 @@
+spring:
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/kickedge}
+    username: ${DB_USER:kickedge}
+    password: ${DB_PASSWORD}
+    hikari:
+      maximum-pool-size: 10
+
+kickedge:
+  demo-data: false
+  # KICKEDGE_JWT_SECRET is mandatory in production; the app refuses to start without it.

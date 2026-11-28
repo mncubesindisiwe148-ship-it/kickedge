@@ -1,0 +1,14 @@
+spring:
+  datasource:
+    url: jdbc:h2:mem:kickedge;MODE=PostgreSQL;DATABASE_TO_LOWER=TRUE;DEFAULT_NULL_ORDERING=HIGH;DB_CLOSE_DELAY=-1
+    username: kickedge
+    password: "1245"
+
+kickedge:
+  demo-data: true
+  jwt:
+    # DEV ONLY. Production must supply KICKEDGE_JWT_SECRET (>= 32 random bytes).
+    secret: ${KICKEDGE_JWT_SECRET:dev-only-secret-change-me-dev-only-secret-change-me}
+  admin:
+    email: ${KICKEDGE_ADMIN_EMAIL:admin@kickedge.local}
+    password: ${KICKEDGE_ADMIN_PASSWORD:ChangeMe-Now-12345}

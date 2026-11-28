@@ -1,0 +1,19 @@
+spring:
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/kickedge}
+    username: ${DB_USER:kickedge}
+    password: ${DB_PASSWORD:12345}
+    hikari:
+      maximum-pool-size: 10
+
+kickedge:
+  demo-data: false
+  feed:
+    enabled: true
+    leagues: E0,E1,SC0,D1,I1,SP1,F1,N1,P1,D2,B1,E2,EC,G1,I2,SP2,T1            # comma-separated, e.g. E0,E1,SP1,D1,I1,F1
+    backfill-seasons: 3
+  jwt:
+    secret: ${KICKEDGE_JWT_SECRET:dev-only-secret-change-me-dev-only-secret-change-me}
+  admin:
+    email: ${KICKEDGE_ADMIN_EMAIL:admin@kickedge.local}
+    password: ${KICKEDGE_ADMIN_PASSWORD:ChangeMe-Now-12345}

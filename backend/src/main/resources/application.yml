@@ -1,0 +1,72 @@
+spring:
+  application:
+    name: kickedge-api
+  profiles:
+    default: postgres
+  jpa:
+    open-in-view: false
+    hibernate:
+      # Flyway owns the schema. Not "validate": a harmless type-name mismatch
+      # between H2 and PostgreSQL must never stop the app from booting.
+      ddl-auto: none
+    properties:
+      hibernate:
+        jdbc:
+          time_zone: UTC
+  flyway:
+    enabled: true
+  jackson:
+    default-property-inclusion: non_null
+
+server:
+  port: 8080
+  forward-headers-strategy: framework
+  shutdown: graceful
+  error:
+    include-message: never
+    include-stacktrace: never
+    include-binding-errors: never
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+  endpoint:
+    health:
+      probes:
+        enabled: true
+
+kickedge:
+  zone: Africa/Johannesburg
+  import-zone: Europe/London
+  demo-data: false
+  jwt:
+    secret: ${KICKEDGE_JWT_SECRET:}
+    ttl: PT12H
+    issuer: kickedge
+  cors:
+    allowed-origins: ${KICKEDGE_CORS_ORIGINS:http://localhost:4200}
+  admin:
+    email: ${KICKEDGE_ADMIN_EMAIL:}
+    password: ${KICKEDGE_ADMIN_PASSWORD:}
+  model:
+    decay-per-day: 0.0019      # ~1 year half-life (Dixon-Coles style time weighting)
+    shrink: 4.0                # pseudo-goals pulling thin-data teams to league average
+    iterations: 100
+    rho: -0.08                 # Dixon-Coles low-score dependence
+    max-goals: 10
+    min-games: 8               # below this a team's rating is flagged as thin data
+    min-edge: 0.03             # EV needed (per unit stake) before a line is called VALUE
+    kelly-fraction: 0.25       # fractional Kelly multiplier
+    max-stake-pct: 0.05        # hard cap on suggested stake as share of bankroll
+    model-weight: 0.6          # weight of model vs de-vigged market in the stress test
+  plans:
+    free-daily-analyses: 8
+    free-max-slip-legs: 4
+    pro-max-slip-legs: 12
+  safe-play:
+    limit-increase-delay: PT24H
+  rate-limit:
+    auth-per-minute: 10
+    api-per-minute: 240

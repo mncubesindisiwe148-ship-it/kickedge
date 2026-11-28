@@ -1,0 +1,22 @@
+# Single-user desktop mode (used by the .exe). Data is kept in your home folder,
+# the server listens on this computer only, and the browser opens automatically.
+spring:
+  datasource:
+    url: jdbc:h2:file:${user.home}/.kickedge/kickedge;MODE=PostgreSQL;DATABASE_TO_LOWER=TRUE;DEFAULT_NULL_ORDERING=HIGH
+    username: sa
+    password: ""
+
+server:
+  port: 8765
+  address: 127.0.0.1
+
+kickedge:
+  demo-data: false
+  open-browser: true
+  cors:
+    allowed-origins: http://localhost:8765
+  admin:
+    # Local-only account. Change the password after first sign-in is not possible in-app yet,
+    # so keep the server on 127.0.0.1 (as configured above) and do not expose the port.
+    email: ${KICKEDGE_ADMIN_EMAIL:admin}
+    password: ${KICKEDGE_ADMIN_PASSWORD:admin}
