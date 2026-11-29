@@ -175,7 +175,7 @@ interface MarketGroup { title: string; rows: MarketRow[]; }
           <div class="scroll-x">
             <table>
               <thead>
-                <tr><th>Selection</th><th>Odds</th><th>Model</th><th>Fair odds</th><th>Market (no margin)</th><th>EV per R1</th><th>Stress EV</th><th>Verdict</th><th></th></tr>
+                <tr><th>Selection</th><th>Betway odds</th><th>Model</th><th>Model odds</th><th>Market (no margin)</th><th>Profit (Model)</th><th>Profit (Model and Betway)</th><th>Verdict</th><th></th></tr>
               </thead>
               <tbody>
                 @for (l of r.lines; track l.marketKey) {

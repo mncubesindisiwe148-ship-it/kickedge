@@ -43,16 +43,29 @@ public class ImportService {
             DateTimeFormatter.ofPattern("dd/MM/yy"),
             DateTimeFormatter.ISO_LOCAL_DATE);
 
-    private static final Map<String, String[]> KNOWN_LEAGUES = Map.of(
-            "E0", new String[] {"Premier League", "England"},
-            "E1", new String[] {"Championship", "England"},
-            "SC0", new String[] {"Scottish Premiership", "Scotland"},
-            "D1", new String[] {"Bundesliga", "Germany"},
-            "I1", new String[] {"Serie A", "Italy"},
-            "SP1", new String[] {"La Liga", "Spain"},
-            "F1", new String[] {"Ligue 1", "France"},
-            "N1", new String[] {"Eredivisie", "Netherlands"},
-            "P1", new String[] {"Primeira Liga", "Portugal"});
+    static final Map<String, String[]> KNOWN_LEAGUES = Map.ofEntries(
+            Map.entry("E0", new String[] {"Premier League", "England"}),
+            Map.entry("E1", new String[] {"Championship", "England"}),
+            Map.entry("E2", new String[] {"League One", "England"}),
+            Map.entry("E3", new String[] {"League Two", "England"}),
+            Map.entry("EC", new String[] {"National League", "England"}),
+            Map.entry("SC0", new String[] {"Scottish Premiership", "Scotland"}),
+            Map.entry("SC1", new String[] {"Scottish Championship", "Scotland"}),
+            Map.entry("SC2", new String[] {"Scottish League One", "Scotland"}),
+            Map.entry("SC3", new String[] {"Scottish League Two", "Scotland"}),
+            Map.entry("D1", new String[] {"Bundesliga", "Germany"}),
+            Map.entry("D2", new String[] {"2. Bundesliga", "Germany"}),
+            Map.entry("I1", new String[] {"Serie A", "Italy"}),
+            Map.entry("I2", new String[] {"Serie B", "Italy"}),
+            Map.entry("SP1", new String[] {"La Liga", "Spain"}),
+            Map.entry("SP2", new String[] {"La Liga 2", "Spain"}),
+            Map.entry("F1", new String[] {"Ligue 1", "France"}),
+            Map.entry("F2", new String[] {"Ligue 2", "France"}),
+            Map.entry("N1", new String[] {"Eredivisie", "Netherlands"}),
+            Map.entry("B1", new String[] {"Belgian Pro League", "Belgium"}),
+            Map.entry("P1", new String[] {"Primeira Liga", "Portugal"}),
+            Map.entry("T1", new String[] {"Super Lig", "Turkey"}),
+            Map.entry("G1", new String[] {"Super League", "Greece"}));
 
     private record Table(Map<String, Integer> header, List<String[]> rows) {
     }
@@ -188,9 +201,14 @@ public class ImportService {
     // ------------------------------------------------------------ helpers
 
     private void ensureLeague(String code) {
-        if (!leagues.existsById(code)) {
-            String[] known = KNOWN_LEAGUES.get(code);
+        String[] known = KNOWN_LEAGUES.get(code);
+        League existing = leagues.findById(code).orElse(null);
+        if (existing == null) {
             leagues.save(new League(code, known == null ? code : known[0], known == null ? null : known[1]));
+        } else if (known != null && (existing.getName() == null || existing.getName().equals(code))) {
+            existing.setName(known[0]);
+            existing.setCountry(known[1]);
+            leagues.save(existing);
         }
     }
 

@@ -1,5 +1,5 @@
 import { DatePipe } from '@angular/common';
-import { Component, OnInit, computed, inject, signal } from '@angular/core';
+import { Component,OnDestroy, OnInit, computed, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Api, Bet, BetStats } from '../core/api';
 import { FORMAT_PIPES } from '../core/fmt';
@@ -66,6 +66,7 @@ import { errorText } from '../core/http.interceptor';
                   <td class="small">{{ b.placedAt | date: 'd MMM HH:mm' }}</td>
                   <td>{{ b.selectionLabel }}
                     @if (b.homeTeam) { <div class="muted small">{{ b.homeTeam }} v {{ b.awayTeam }}</div> }
+                    @if (b.note) { <div class="muted small">{{ b.note }}</div> }
                   </td>
                   <td>{{ b.bookmaker }}</td>
                   <td class="mono">{{ b.odds | odds }}</td>
@@ -98,7 +99,7 @@ import { errorText } from '../core/http.interceptor';
   `,
   styles: [`.small { font-size: .82rem; } .curve { width: 100%; height: auto; }`],
 })
-export class JournalComponent implements OnInit {
+export class JournalComponent implements OnInit,OnDestroy  {
   private api = inject(Api);
   readonly bets = signal<Bet[]>([]);
   readonly stats = signal<BetStats | null>(null);
@@ -117,7 +118,16 @@ export class JournalComponent implements OnInit {
     return { points, zero: y(0).toFixed(1) };
   });
 
-  ngOnInit(): void { this.reload(); }
+  private timer: ReturnType<typeof setInterval> | undefined;
+
+  ngOnInit(): void {
+    this.reload();
+    this.timer = setInterval(() => this.reload(), 60_000); // pick up bets the server has just settled
+  }
+
+  ngOnDestroy(): void {
+    if (this.timer) { clearInterval(this.timer); }
+  }
 
   reload(): void {
     this.api.bets().subscribe({ next: (b) => this.bets.set(b), error: (e: unknown) => this.error.set(errorText(e)) });
