@@ -4,8 +4,13 @@ spring:
     username: ${DB_USER:kickedge}
     password: ${DB_PASSWORD}
     hikari:
-      maximum-pool-size: 10
+      maximum-pool-size: 5
 
 kickedge:
   demo-data: false
+  feed:
+    enabled: ${KICKEDGE_FEED_ENABLED:true}
+    leagues: ${KICKEDGE_FEED_LEAGUES:E0,E1,D1,I1,SP1,F1}
+    backfill-seasons: ${KICKEDGE_FEED_BACKFILL_SEASONS:3}
   # KICKEDGE_JWT_SECRET is mandatory in production; the app refuses to start without it.
+   
