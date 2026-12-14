@@ -154,6 +154,7 @@ interface MarketGroup { title: string; rows: MarketRow[]; }
 
           <div class="row">
             <button type="button" [disabled]="busy() || !canSubmit()" (click)="evaluate()">{{ busy() ? 'Analysing...' : 'Compare with the model' }}</button>
+                        <button type="button" class="ghost" (click)="fillFrom1x2()">Fill double chance &amp; draw no bet from 1X2</button>
             <button type="button" class="ghost" (click)="oddsInput.set({})">Clear odds</button>
           </div>
           @if (submitError()) { <div class="alert error">{{ submitError() }}</div> }
@@ -374,6 +375,37 @@ export class AnalyzerComponent implements OnInit {
       next: (m) => { this.model.set(m); this.loadError.set(''); },
       error: (e: unknown) => this.loadError.set(errorText(e)),
     });
+  }
+
+    /** Works out double chance and draw-no-bet prices from the three 1X2 prices already entered. */
+  fillFrom1x2(): void {
+    const o = this.oddsInput();
+    const h = Number(o['1X2_HOME']);
+    const d = Number(o['1X2_DRAW']);
+    const a = Number(o['1X2_AWAY']);
+    if (![h, d, a].every((x) => Number.isFinite(x) && x >= 1.01)) {
+      this.oddsNote.set('Enter all three match result odds (home, draw, away) first.');
+      return;
+    }
+    const ph = 1 / h;
+    const pd = 1 / d;
+    const pa = 1 / a;
+    const r2 = (x: number) => Math.round(x * 100) / 100;
+    const est: Record<string, number> = {
+      DC_1X: r2(1 / (ph + pd)),
+      DC_12: r2(1 / (ph + pa)),
+      DC_X2: r2(1 / (pd + pa)),
+      DNB_HOME: r2((ph + pa) / ph),
+      DNB_AWAY: r2((ph + pa) / pa),
+    };
+    this.oddsInput.update((cur) => {
+      const next = { ...cur };
+      for (const [key, value] of Object.entries(est)) {
+        if (value >= 1.01 && (next[key] === undefined || next[key] === '')) { next[key] = value; }
+      }
+      return next;
+    });
+    this.oddsNote.set('Double chance and draw-no-bet prices were estimated from your 1X2 prices. Replace them with the bookmaker\'s real prices before you bet or log a bet.');
   }
 
   setOdds(key: string, value: number | string | null): void {
