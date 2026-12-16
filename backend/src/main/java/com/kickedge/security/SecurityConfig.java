@@ -39,7 +39,7 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.POST, "/api/feed/refresh").permitAll()
                         .requestMatchers(HttpMethod.GET,
                                 "/api/meta", "/api/leagues/**", "/api/fixtures/**",
-                                "/api/model/**", "/api/track-record").permitAll()
+                                "/api/model/**", "/api/track-record", "/api/news").permitAll()
                         .requestMatchers("/actuator/health/**", "/actuator/info").permitAll()
                         .requestMatchers("/api/admin/**").hasRole("ADMIN")
                         .anyRequest().authenticated())

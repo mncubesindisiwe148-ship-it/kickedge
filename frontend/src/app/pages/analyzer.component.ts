@@ -1,8 +1,8 @@
 import { DatePipe } from '@angular/common';
-import { Component, OnInit, computed, inject, input, signal } from '@angular/core';
+import { Component, OnInit, computed, inject, input, signal,effect } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
-import { Api, EvaluateResponse, FixtureDetail, FixtureView, League, LineResult, Meta, ModelOutput } from '../core/api';
+import { Api, EvaluateResponse, FixtureDetail, FixtureView, League, LineResult, Meta, ModelOutput,NewsItem } from '../core/api';
 import { AuthService } from '../core/auth.service';
 import { FORMAT_PIPES } from '../core/fmt';
 import { errorText } from '../core/http.interceptor';
@@ -105,7 +105,26 @@ interface MarketGroup { title: string; rows: MarketRow[]; }
             </div>
           </div>
         </div>
-
+        <div class="card stack">
+          <h2>Latest news</h2>
+          @if (newsLoading()) { <p class="muted small">Loading news...</p> }
+          <div class="grid two">
+            @for (t of [m.home, m.away]; track t) {
+              <div class="stack">
+                <h3>{{ t }}</h3>
+                @for (n of (news()[t] ?? []); track n.url) {
+                  <div>
+                    <a [href]="n.url" target="_blank" rel="noopener noreferrer">{{ n.title }}</a>
+                    <div class="muted small">{{ n.source }}@if (n.published) { · {{ n.published | date: 'd MMM HH:mm' }} }</div>
+                  </div>
+                } @empty {
+                  @if (!newsLoading()) { <p class="muted small">No recent news found.</p> }
+                }
+              </div>
+            }
+          </div>
+          <p class="muted small">Headlines come from Google News and are for context only. They are not part of the model's numbers.</p>
+        </div>
         <div class="card stack">
           <div class="row between">
             <h2>Enter the odds you can see</h2>
@@ -270,6 +289,8 @@ export class AnalyzerComponent implements OnInit {
   readonly logging = signal<LineResult | null>(null);
   readonly logMessage = signal('');
   readonly oddsNote = signal('');
+  readonly news = signal<Record<string, NewsItem[]>>({});
+  readonly newsLoading = signal(false);
   readonly cols = computed(() => Array.from({ length: 7 }, (_, i) => i));
   bookmaker = 'Betway';
   bankroll: number | null = null;
@@ -297,6 +318,18 @@ export class AnalyzerComponent implements OnInit {
     ];
   });
 
+  constructor() {
+    effect(() => {
+      const m = this.model();
+      this.news.set({});
+      if (!m) { this.newsLoading.set(false); return; }
+      this.newsLoading.set(true);
+      this.api.news([m.home, m.away]).subscribe({
+        next: (n) => { this.news.set(n); this.newsLoading.set(false); },
+        error: () => this.newsLoading.set(false),
+      });
+    });
+  }
   ngOnInit(): void {
     this.api.refreshFeed().subscribe({
       next: (r) => {

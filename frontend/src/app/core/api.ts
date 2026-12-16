@@ -84,13 +84,18 @@ export interface TrackRecord {
 }
 export interface ImportReport { inserted: number; updated: number; skipped: number; errors: string[]; }
 export interface AdminUser { id: number; email: string; displayName: string; role: string; plan: string; enabled: boolean; createdAt: string; }
-
+export interface NewsItem { title: string; url: string; source: string; published: string; }
 @Injectable({ providedIn: 'root' })
 export class Api {
   private http = inject(HttpClient);
 
   meta(): Observable<Meta> { return this.http.get<Meta>('/api/meta'); }
   refreshFeed(): Observable<{ started: boolean }> { return this.http.post<{ started: boolean }>('/api/feed/refresh', {}); }
+    news(teams: string[]): Observable<Record<string, NewsItem[]>> {
+    let params = new HttpParams();
+    for (const t of teams) { params = params.append('team', t); }
+    return this.http.get<Record<string, NewsItem[]>>('/api/news', { params });
+  }
   leagues(): Observable<League[]> { return this.http.get<League[]>('/api/leagues'); }
   teams(league: string): Observable<string[]> { return this.http.get<string[]>(`/api/leagues/${encodeURIComponent(league)}/teams`); }
   ratings(league: string): Observable<TeamRating[]> { return this.http.get<TeamRating[]>(`/api/leagues/${encodeURIComponent(league)}/ratings`); }
