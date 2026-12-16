@@ -17,7 +17,8 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
-
+import com.kickedge.service.FeedSyncJob;
+import org.springframework.web.bind.annotation.PostMapping;
 /** Read-only endpoints that need no account. */
 @RestController
 @RequestMapping("/api")
@@ -29,15 +30,22 @@ public class PublicController {
     private final FixtureService fixtures;
     private final TrackRecordService trackRecord;
     private final KickEdgeProperties props;
+    private final FeedSyncJob feed;
 
     public PublicController(LeagueRepository leagues, MatchResultRepository results, ModelService model,
-                            FixtureService fixtures, TrackRecordService trackRecord, KickEdgeProperties props) {
+                            FixtureService fixtures, TrackRecordService trackRecord, KickEdgeProperties props,FeedSyncJob feed) {
         this.leagues = leagues;
         this.results = results;
         this.model = model;
         this.fixtures = fixtures;
         this.trackRecord = trackRecord;
         this.props = props;
+        this.feed = feed;
+    }
+
+    @PostMapping("/feed/refresh")
+    public Map<String, Boolean> refreshFeed() {
+        return Map.of("started", feed.refreshFixturesIfStale());
     }
 
     @GetMapping("/meta")

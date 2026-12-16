@@ -90,6 +90,7 @@ export class Api {
   private http = inject(HttpClient);
 
   meta(): Observable<Meta> { return this.http.get<Meta>('/api/meta'); }
+  refreshFeed(): Observable<{ started: boolean }> { return this.http.post<{ started: boolean }>('/api/feed/refresh', {}); }
   leagues(): Observable<League[]> { return this.http.get<League[]>('/api/leagues'); }
   teams(league: string): Observable<string[]> { return this.http.get<string[]>(`/api/leagues/${encodeURIComponent(league)}/teams`); }
   ratings(league: string): Observable<TeamRating[]> { return this.http.get<TeamRating[]>(`/api/leagues/${encodeURIComponent(league)}/ratings`); }

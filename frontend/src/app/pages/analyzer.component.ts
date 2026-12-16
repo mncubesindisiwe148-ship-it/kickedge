@@ -154,7 +154,7 @@ interface MarketGroup { title: string; rows: MarketRow[]; }
 
           <div class="row">
             <button type="button" [disabled]="busy() || !canSubmit()" (click)="evaluate()">{{ busy() ? 'Analysing...' : 'Compare with the model' }}</button>
-                        <button type="button" class="ghost" (click)="fillFrom1x2()">Fill double chance &amp; draw no bet from 1X2</button>
+            <button type="button" class="ghost" (click)="fillFrom1x2()">Fill double chance &amp; draw no bet from 1X2</button>
             <button type="button" class="ghost" (click)="oddsInput.set({})">Clear odds</button>
           </div>
           @if (submitError()) { <div class="alert error">{{ submitError() }}</div> }
@@ -298,6 +298,17 @@ export class AnalyzerComponent implements OnInit {
   });
 
   ngOnInit(): void {
+    this.api.refreshFeed().subscribe({
+      next: (r) => {
+        if (r.started) {
+          setTimeout(() => {
+            const code = this.league();
+            if (code) { this.api.fixtures(code, 30).subscribe({ next: (f) => this.fixtures.set(f), error: () => undefined }); }
+          }, 20000);
+        }
+      },
+      error: () => undefined,
+    });
     this.api.meta().subscribe({ next: (m: Meta) => this.bookmakers.set(m.bookmakers), error: () => undefined });
     this.api.leagues().subscribe({
       next: (l) => {
@@ -377,7 +388,7 @@ export class AnalyzerComponent implements OnInit {
     });
   }
 
-    /** Works out double chance and draw-no-bet prices from the three 1X2 prices already entered. */
+  /** Works out double chance and draw-no-bet prices from the three 1X2 prices already entered. */
   fillFrom1x2(): void {
     const o = this.oddsInput();
     const h = Number(o['1X2_HOME']);

@@ -36,6 +36,7 @@ public class SecurityConfig {
                 .sessionManagement(s -> s.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .authorizeHttpRequests(a -> a
                         .requestMatchers("/api/auth/register", "/api/auth/login").permitAll()
+                        .requestMatchers(HttpMethod.POST, "/api/feed/refresh").permitAll()
                         .requestMatchers(HttpMethod.GET,
                                 "/api/meta", "/api/leagues/**", "/api/fixtures/**",
                                 "/api/model/**", "/api/track-record").permitAll()

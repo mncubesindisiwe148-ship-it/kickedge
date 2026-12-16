@@ -1,5 +1,6 @@
 package com.kickedge.service;
-
+import java.util.concurrent.atomic.AtomicBoolean;
+import java.util.concurrent.atomic.AtomicLong;
 import com.kickedge.web.Dto;
 import java.io.IOException;
 import java.net.URI;
@@ -62,6 +63,37 @@ public class FeedSyncJob {
         this.backfillSeasons = Math.max(1, Math.min(backfillSeasons, 10));
     }
 
+        private static final long REFRESH_COOLDOWN_MS = 15 * 60 * 1000L;
+    private final AtomicLong lastRefresh = new AtomicLong(0);
+    private final AtomicBoolean refreshing = new AtomicBoolean(false);
+
+    /** Starts a background fixtures download unless one ran in the last 15 minutes. Returns true if it started. */
+    public boolean refreshFixturesIfStale() {
+        if (!enabled || leagues.isEmpty()) {
+            return false;
+        }
+        long now = System.currentTimeMillis();
+        if (now - lastRefresh.get() < REFRESH_COOLDOWN_MS || !refreshing.compareAndSet(false, true)) {
+            return false;
+        }
+        lastRefresh.set(now);
+        Thread t = new Thread(() -> {
+            try {
+                String fixtures = onlyLeagues(download(baseUrl + "/fixtures.csv"));
+                if (fixtures != null) {
+                    report("fixtures", imports.importFixtures(fixtures, null));
+                }
+            } catch (RuntimeException e) {
+                log.warn("Fixture refresh failed", e);
+            } finally {
+                refreshing.set(false);
+            }
+        }, "fixture-refresh");
+        t.setDaemon(true);
+        t.start();
+        return true;
+    }
+    
     @Scheduled(initialDelayString = "PT30S", fixedDelayString = "PT6H")
     public void run() {
         if (!enabled || leagues.isEmpty()) {
