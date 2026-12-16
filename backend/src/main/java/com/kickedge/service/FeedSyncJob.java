@@ -94,7 +94,7 @@ public class FeedSyncJob {
         return true;
     }
     
-    @Scheduled(initialDelayString = "PT30S", fixedDelayString = "PT6H")
+    @Scheduled(initialDelayString = "PT30S", fixedDelayString = "PT30M")
     public void run() {
         if (!enabled || leagues.isEmpty()) {
             return;
